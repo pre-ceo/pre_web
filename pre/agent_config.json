@@ -1,0 +1,6 @@
+{
+  "cli": "claude",
+  "mode": "supervised",
+  "tmux_session": "pre_web",
+  "project_name": "pre_web"
+}

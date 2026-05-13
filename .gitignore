@@ -1,0 +1,22 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Python (no Python in pre_web, but venvs/caches may appear locally)
+__pycache__/
+*.pyc
+.venv/
+
+# Runtime / local
+logs/
+
+# Claude Code project local
+.claude/settings.local.json
+
+# pre_web agent runtime workspace state (per-machine, not source)
+pre/.done
+pre/findings/
+pre/findings_seen.json
+pre/reports/

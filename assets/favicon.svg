@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="10" fill="#ffffff" stroke="#d0d0d0" stroke-width="2"/>
+  <rect x="2" y="2" width="60" height="14" rx="10" fill="#ebebeb"/>
+  <rect x="2" y="10" width="60" height="6" fill="#ebebeb"/>
+  <circle cx="11" cy="9" r="2.4" fill="#999999"/>
+  <circle cx="19" cy="9" r="2.4" fill="#999999"/>
+  <circle cx="27" cy="9" r="2.4" fill="#999999"/>
+  <text x="32" y="48" text-anchor="middle"
+        font-family="ui-monospace, 'Cascadia Mono', 'Source Code Pro', 'JetBrains Mono', 'DejaVu Sans Mono', monospace"
+        font-size="26" font-weight="700" fill="#0225c7">pre</text>
+  <circle cx="50" cy="40" r="3" fill="#00a3a5"/>
+</svg>

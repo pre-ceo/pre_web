@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pre · Claude Code Agent Governance & Multi-Agent Bus</title>
+<meta name="description" content="pre — PreToolUse / Stop hook governance plus a Master/Node/Driver message bus for orchestrating multiple Claude Code agents under a single control plane.">
+<meta property="og:title" content="pre · Claude Code Agent Governance & Multi-Agent Bus">
+<meta property="og:description" content="Layered tool-call decisions, freerun safety net, and a CEO-style operator console for Claude Code agents.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pre.ceo/">
+<meta property="og:image" content="./assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./css/theme.css">
+<link rel="stylesheet" href="./css/site.css">
+</head>
+<body>
+
+<!-- 扁平 IDE 风 chrome: .topbar 包 (header.appbar + nav.tab-bar) sticky 一起常驻,
+     滚动时不滑走 — 无窗口 chrome, 不复刻任何特定平台 trade dress;
+     见 docs/VISUAL_STYLE.md 与 docs/OPENSOURCE_DESIGN_COMPLIANCE.md -->
+<div class="topbar">
+  <header class="appbar">
+    <a class="brand" href="#top">pre · ceo</a>
+    <span class="ctx" id="appbar-ctx">~/landing</span>
+    <span class="grow"></span>
+    <span class="ts lang-en">opensource agent governance · MIT</span>
+    <span class="ts lang-zh hidden">开源 agent 治理 · MIT</span>
+    <a class="ab" href="https://github.com/pre-ceo/pre" target="_blank" rel="noopener">github ↗</a>
+    <div class="lang-toggle" role="group" aria-label="language">
+      <button type="button" data-set-lang="en" class="active">EN</button>
+      <button type="button" data-set-lang="zh">中</button>
+    </div>
+  </header>
+
+  <nav class="tab-bar" id="tab-bar">
+    <a class="tab active" href="#top"          data-section="top"><span class="lang-en">overview</span><span class="lang-zh hidden">概览</span></a>
+    <a class="tab"        href="#architecture" data-section="architecture"><span class="lang-en">architecture</span><span class="lang-zh hidden">架构</span></a>
+    <a class="tab"        href="#features"     data-section="features"><span class="lang-en">features</span><span class="lang-zh hidden">特性</span></a>
+    <a class="tab"        href="#modes"        data-section="modes"><span class="lang-en">modes</span><span class="lang-zh hidden">模式</span></a>
+    <a class="tab"        href="#quickstart"   data-section="quickstart"><span class="lang-en">quick-start</span><span class="lang-zh hidden">快速开始</span></a>
+    <a class="tab"        href="#findings"     data-section="findings"><span class="lang-en">findings</span><span class="lang-zh hidden">通知</span></a>
+    <a class="tab"        href="#gui"          data-section="gui"><span class="lang-en">gui</span><span class="lang-zh hidden">界面</span></a>
+    <a class="tab"        href="#trio"         data-section="trio"><span class="lang-en">repos</span><span class="lang-zh hidden">仓库</span></a>
+  </nav>
+</div>
+
+<main>
+
+<!-- ============================================================
+     Hero / overview
+     ============================================================ -->
+<section class="section hero" id="top">
+  <div class="section-head">
+    <span class="sh"># overview</span>
+    <span class="grow"></span>
+    <span><span class="lang-en">Claude Code agent governance &amp; multi-agent bus</span><span class="lang-zh hidden">Claude Code agent 治理与多 agent 总线</span></span>
+  </div>
+  <div class="term-page">
+    <div class="hero-prompt">
+      <span class="pa">❯</span><span class="pt">pre</span> <span class="m" data-i18n="hero.prompt">bus start &amp;&amp; pre init ~/your-project --mode supervised</span><span class="cur"></span>
+    </div>
+
+    <h1 class="lang-en">
+      Govern every Claude Code tool call.<br>
+      <span class="accent">Orchestrate</span> agents across machines on one <span class="accent2">control plane</span>.
+    </h1>
+    <h1 class="lang-zh hidden">
+      让 Claude Code 的每次工具调用都受控.<br>
+      <span class="accent">编排</span>跨机 agent, 汇入同一个<span class="accent2">控制平面</span>.
+    </h1>
+
+    <p class="lead lang-en">
+      <b>pre</b> is a <b>PreToolUse / Stop hook governance layer</b> plus a
+      <b>Master / Node / Driver message bus</b> for orchestrating multiple
+      Claude Code agents — local and remote — under a single CEO-style
+      control plane. Layered decisions (blacklist · whitelist · cache ·
+      LLM governor), an observer-only Stop hook, budget caps for freerun,
+      and a zero-framework browser GUI.
+    </p>
+    <p class="lead lang-zh hidden">
+      <b>pre</b> 是给 Claude Code agent 用的 <b>PreToolUse / Stop hook 治理层</b>,
+      加一套 <b>Master / Node / Driver 消息总线</b>, 把本机与跨机的多 agent 都
+      放进同一个 CEO 视角的控制平面. 决策分层 (黑名单 · 白名单 · 缓存 · LLM
+      governor), Stop hook 只观测, freerun 自带 budget cap, 浏览器 GUI 零框架.
+    </p>
+
+    <div class="hero-cta">
+      <a class="btn primary" href="#quickstart"><span class="lang-en">Get started →</span><span class="lang-zh hidden">开始使用 →</span></a>
+      <a class="btn" href="https://github.com/pre-ceo/pre" target="_blank" rel="noopener"><span class="lang-en">Star on GitHub</span><span class="lang-zh hidden">GitHub 加星</span></a>
+      <a class="btn accent" href="#gui"><span class="lang-en">Browser GUI</span><span class="lang-zh hidden">浏览器 GUI</span></a>
+    </div>
+
+    <div class="hero-install">
+      <span class="pa">❯</span>
+      <code id="install-cmd">git clone https://github.com/pre-ceo/pre.git &amp;&amp; bash pre/scripts/install.sh</code>
+      <button class="copy-btn" data-copy-target="install-cmd"><span class="lang-en">copy</span><span class="lang-zh hidden">复制</span></button>
+    </div>
+
+    <div class="hero-meta">
+      <span class="lang-en"><strong>Python 3.11+</strong> · stdlib-only core</span>
+      <span class="lang-zh hidden"><strong>Python 3.11+</strong> · 核心仅标准库</span>
+      <span><strong>MIT</strong> license</span>
+      <span class="lang-en"><strong>Zero framework</strong> GUI</span>
+      <span class="lang-zh hidden"><strong>零框架</strong> 浏览器 GUI</span>
+      <span class="lang-en">Red-green-deficient-friendly palette</span>
+      <span class="lang-zh hidden">红绿色弱友好配色</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Architecture (ASCII)
+     ============================================================ -->
+<section class="section" id="architecture">
+  <div class="section-head">
+    <span class="sh"># architecture</span>
+    <span class="grow"></span>
+    <span>control-plane.txt</span>
+  </div>
+  <div class="arch-body">
+<pre>
+<span class="b">Claude Code Agent</span>
+  │
+  ├─ Tool call ─→ <span class="b">PreToolUse Hook</span>  <span class="m">(0–8s)</span>
+  │    <span class="m">1.</span> Blacklist        → <span class="e">ASK/DENY</span>  <span class="m">(rm -rf, sudo, force-push, …)</span>
+  │    <span class="m">2.</span> Supply-chain     → <span class="w">Governor</span>, no cache <span class="m">(npm, node -e, ssh, …)</span>
+  │    <span class="m">3.</span> Whitelist        → <span class="s">ALLOW</span>    <span class="m">(git, ls, find, read in cwd, …)</span>
+  │    <span class="m">4.</span> Cache            → <span class="c">reuse last governor verdict</span>
+  │    <span class="m">5.</span> Governor (LLM)   → <span class="mg">reads global rules + project rules</span>
+  │
+  ├─ Stop ─→ <span class="b">Stop Hook</span>  <span class="m">(passive observer)</span>
+  │    <span class="m">•</span> record stop log
+  │    <span class="m">•</span> process pre/findings/{LEVEL}-{title}.md
+  │    <span class="m">•</span> freerun/autonomous: block + tell agent to read pre/next.md
+  │    <span class="m">•</span> supervised: passthrough
+  │
+  └─ <span class="b">Bus access</span>
+       Agent ──<span class="c">MCP stdio</span>──▶ pre_mcp subprocess ──<span class="c">loopback HTTP</span>──▶ <span class="mg">Master</span>
+                            <span class="m">(4 tools: send_message / fetch_inbox /</span>
+                                       <span class="m">read_pane / cycle_state)</span>
+
+       <span class="mg">Master</span> (HTTP + WS) ◀──▶ Node(s) ◀──▶ Driver(s) ◀──▶ Agent process(es)
+       <span class="b">Browser GUI</span> (pre_ui) ◀── HTTP only ──▶ <span class="mg">Master</span>
+</pre>
+  </div>
+</section>
+
+<!-- ============================================================
+     Features grid
+     ============================================================ -->
+<section class="section" id="features">
+  <div class="section-head">
+    <span class="sh"># features</span>
+    <span class="grow"></span>
+    <span><span class="lang-en">6 capabilities</span><span class="lang-zh hidden">6 项能力</span></span>
+  </div>
+  <div class="features-grid">
+
+    <div class="feat">
+      <span class="feat-num">01 / pretooluse</span>
+      <div class="feat-title">
+        <span class="lang-en">Layered tool-call governance</span>
+        <span class="lang-zh hidden">分层工具调用治理</span>
+        <span class="status-tag c">[hook]</span>
+      </div>
+      <div class="feat-body lang-en">
+        Every tool call flows through a 5-stage decision pipeline:
+        blacklist → supply-chain → whitelist → cache → LLM governor.
+        Dangerous patterns like <code>rm -rf</code>, force-push,
+        <code>curl | sh</code>, supply-chain installs and inline
+        <code>node -e</code> / <code>python -c</code> are surfaced as
+        <b>ASK</b> in supervised mode and <b>DENY</b> in unattended modes.
+      </div>
+      <div class="feat-body lang-zh hidden">
+        每次工具调用都过 5 级决策: 黑名单 → 供应链 → 白名单 → 缓存 → LLM
+        governor. 危险模式 (<code>rm -rf</code> / force push /
+        <code>curl | sh</code> / 供应链安装 / 内联 <code>node -e</code>
+        <code>python -c</code> 等) 在 supervised 下抬升为 <b>ASK</b>,
+        无人值守下自动 <b>DENY</b>.
+      </div>
+    </div>
+
+    <div class="feat">
+      <span class="feat-num">02 / stop hook</span>
+      <div class="feat-title">
+        <span class="lang-en">Observer-only stop hook</span>
+        <span class="lang-zh hidden">仅观测的 Stop Hook</span>
+        <span class="status-tag w">[passive]</span>
+      </div>
+      <div class="feat-body lang-en">
+        Zero-latency Stop: records log, scans
+        <code>pre/findings/{LEVEL}-*.md</code> the agent wrote, routes
+        them through notification channels (severity-aware), and — in
+        unattended modes — blocks once and points the agent at
+        <code>pre/next.md</code>.
+      </div>
+      <div class="feat-body lang-zh hidden">
+        Stop 零延迟: 只记录日志, 扫描 agent 写的
+        <code>pre/findings/{LEVEL}-*.md</code>, 按 severity 投递通知
+        channel; 无人值守模式下 block 一次, 指引 agent 读
+        <code>pre/next.md</code>.
+      </div>
+    </div>
+
+    <div class="feat">
+      <span class="feat-num">03 / multi-agent bus</span>
+      <div class="feat-title">
+        <span class="lang-en">Master / Node / Driver</span>
+        <span class="lang-zh hidden">Master / Node / Driver 总线</span>
+        <span class="status-tag b">[bus]</span>
+      </div>
+      <div class="feat-body lang-en">
+        One master (HTTP REST + WebSocket on loopback) talks to one or
+        more nodes — each potentially on a different machine over an
+        SSH tunnel. Each node hosts pluggable drivers that own the actual
+        agent processes; the included driver wraps <code>claude</code>
+        CLI sessions running in tmux.
+      </div>
+      <div class="feat-body lang-zh hidden">
+        单 master (loopback HTTP REST + WebSocket) 接一或多 node, node
+        可经 SSH tunnel 跨机器接入. 每 node 挂可插拔 driver 控制实际
+        agent 进程, 内置 driver 包装 tmux 中的 <code>claude</code> CLI
+        会话.
+      </div>
+    </div>
+
+    <div class="feat">
+      <span class="feat-num">04 / freerun safety</span>
+      <div class="feat-title">
+        <span class="lang-en">Budget caps &amp; kill switch</span>
+        <span class="lang-zh hidden">Budget Cap 与一键收回</span>
+        <span class="status-tag e">[safety]</span>
+      </div>
+      <div class="feat-body lang-en">
+        Freerun isn't fire-and-forget: per-day caps on tokens, cost,
+        runtime and LLM calls; event-driven loops only (no polling sleep);
+        an allowlist that absorbs repeated patterns instead of dying on
+        every ASK; and a kill switch that converts every freerun back to
+        half-supervised in one call.
+      </div>
+      <div class="feat-body lang-zh hidden">
+        Freerun 不是放飞: 按日 token / cost / runtime / LLM 调用 budget cap;
+        只走事件循环, 禁止 polling; allowlist 自动吸收重复 ASK; kill switch
+        一键把所有 freerun 转回半 supervised.
+      </div>
+    </div>
+
+    <div class="feat">
+      <span class="feat-num">05 / mcp</span>
+      <div class="feat-title">
+        <span class="lang-en">Agent ↔ bus over MCP</span>
+        <span class="lang-zh hidden">Agent ↔ 总线 走 MCP</span>
+        <span class="status-tag c">[mcp]</span>
+      </div>
+      <div class="feat-body lang-en">
+        Agents reach the bus through a <code>pre_mcp</code> stdio
+        subprocess — it enforces caller-identity prefix checks,
+        cross-node read-pane denial, 60/min sliding-window rate limits,
+        and structured audit logs before forwarding to master. Four tools:
+        <code>send_message</code> · <code>fetch_inbox</code> ·
+        <code>read_pane</code> · <code>cycle_state</code>.
+      </div>
+      <div class="feat-body lang-zh hidden">
+        Agent 通过 stdio 的 <code>pre_mcp</code> 子进程接总线 — 沿途做
+        caller-id 前缀校验, 跨 node read_pane 拒绝, 60/min sliding window
+        限频, 每次调用独立 audit jsonl. 四个工具:
+        <code>send_message</code> · <code>fetch_inbox</code> ·
+        <code>read_pane</code> · <code>cycle_state</code>.
+      </div>
+    </div>
+
+    <div class="feat">
+      <span class="feat-num">06 / findings</span>
+      <div class="feat-title">
+        <span class="lang-en">Agent-driven notifications</span>
+        <span class="lang-zh hidden">Agent 主动通知机制</span>
+        <span class="status-tag w">[notify]</span>
+      </div>
+      <div class="feat-body lang-en">
+        Agents write <code>pre/findings/CRITICAL-*.md</code> /
+        <code>WARNING-*.md</code> / <code>INFO-*.md</code> when something
+        deserves a human. Stop hook renders a report, tags the git tree
+        (<code>finding/{level}/{ts}</code>), routes through configured
+        channels and moves the file to <code>processed/</code>.
+      </div>
+      <div class="feat-body lang-zh hidden">
+        Agent 写 <code>pre/findings/CRITICAL-*.md</code> /
+        <code>WARNING-*.md</code> / <code>INFO-*.md</code> 时, Stop hook
+        自动生成报告, 打 git tag (<code>finding/{level}/{ts}</code>),
+        按配置 channel 投递, 然后 move 到 <code>processed/</code>.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     Modes
+     ============================================================ -->
+<section class="section" id="modes">
+  <div class="section-head">
+    <span class="sh"># loop-modes</span>
+    <span class="grow"></span>
+    <span>modes.tbl</span>
+  </div>
+  <div class="modes-body">
+    <h2 class="lang-en">Three loop modes for every degree of autonomy.</h2>
+    <h2 class="lang-zh hidden">三档 loop 模式, 覆盖各级自主度.</h2>
+    <p class="modes-intro lang-en">
+      Switch a single agent's mode at runtime through the operator API
+      (or the GUI). Modes change what PreToolUse does on dangerous
+      verdicts and whether Stop blocks back to <code>pre/next.md</code>.
+    </p>
+    <p class="modes-intro lang-zh hidden">
+      通过 operator API (或 GUI) 实时切换单个 agent 的模式. 模式决定
+      PreToolUse 遇到危险时是 ASK 还是 DENY, 以及 Stop 是否 block 回到
+      <code>pre/next.md</code> 自驱.
+    </p>
+
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th><span class="lang-en">Mode</span><span class="lang-zh hidden">模式</span></th>
+          <th><span class="lang-en">PreToolUse danger</span><span class="lang-zh hidden">PreToolUse 危险</span></th>
+          <th><span class="lang-en">Stop behavior</span><span class="lang-zh hidden">Stop 行为</span></th>
+          <th><span class="lang-en">Needs pre/next.md</span><span class="lang-zh hidden">需 pre/next.md</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="status-tag c">[supervised]</span></td>
+          <td><span class="lang-en">ASK user</span><span class="lang-zh hidden">询问用户</span></td>
+          <td><span class="lang-en">passthrough</span><span class="lang-zh hidden">透传</span></td>
+          <td class="dim">—</td>
+        </tr>
+        <tr>
+          <td><span class="status-tag w">[autonomous]</span></td>
+          <td class="c-magenta"><b>DENY</b></td>
+          <td><span class="lang-en">block + read <code>pre/next.md</code></span><span class="lang-zh hidden">block + 读 <code>pre/next.md</code></span></td>
+          <td class="c-magenta"><b><span class="lang-en">yes</span><span class="lang-zh hidden">是</span></b></td>
+        </tr>
+        <tr>
+          <td><span class="status-tag e">[freerun]</span></td>
+          <td class="c-magenta"><b>DENY</b></td>
+          <td><span class="lang-en">block + read <code>pre/next.md</code></span><span class="lang-zh hidden">block + 读 <code>pre/next.md</code></span></td>
+          <td class="c-magenta"><b><span class="lang-en">yes</span><span class="lang-zh hidden">是</span></b></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <span class="tbl-section-label"><span class="lang-en">fail-safe matrix</span><span class="lang-zh hidden">fail-safe 矩阵</span></span>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th><span class="lang-en">Situation</span><span class="lang-zh hidden">场景</span></th>
+          <th><span class="lang-en">Behavior</span><span class="lang-zh hidden">行为</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="lang-en">PreToolUse exception</span><span class="lang-zh hidden">PreToolUse 异常</span></td><td class="c-yellow"><b>ask</b></td></tr>
+        <tr><td><span class="lang-en">Stop hook exception</span><span class="lang-zh hidden">Stop hook 异常</span></td><td class="c-cyan"><b>passthrough</b> <span class="dim">(<span class="lang-en">never blocks</span><span class="lang-zh hidden">永不阻塞</span>)</span></td></tr>
+        <tr><td><span class="lang-en">Governor parse failure</span><span class="lang-zh hidden">Governor 解析失败</span></td><td class="c-yellow"><b>ask</b></td></tr>
+        <tr><td><span class="lang-en">ask under autonomous / freerun</span><span class="lang-zh hidden">autonomous / freerun 下需要 ask</span></td><td class="c-magenta"><b>deny</b> <span class="dim">(<span class="lang-en">no human</span><span class="lang-zh hidden">无人确认</span>)</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================
+     Quick start
+     ============================================================ -->
+<section class="section" id="quickstart">
+  <div class="section-head">
+    <span class="sh"># quick-start</span>
+    <span class="grow"></span>
+    <span>install.sh — bash</span>
+  </div>
+  <div class="qs-body">
+    <h2 class="lang-en">Quick start — three steps, idempotent.</h2>
+    <h2 class="lang-zh hidden">快速开始 — 三步, 幂等可重跑.</h2>
+    <p class="lead lang-en">
+      Python 3.11+. The hooks, master, node and scripts are stdlib-only;
+      the optional <code>pre_mcp</code> subpackage needs the
+      <code>mcp</code> SDK.
+    </p>
+    <p class="lead lang-zh hidden">
+      需 Python 3.11+. hook / master / node / scripts 仅标准库;
+      可选的 <code>pre_mcp</code> 子包需要 <code>mcp</code> SDK.
+    </p>
+
+    <div class="qs-step">
+      <div class="qs-step-n">1</div>
+      <div class="qs-step-body">
+        <div class="qs-step-title lang-en">Clone &amp; bootstrap (creates <code>pre_rule/</code>, clones <code>pre_ui/</code>, installs shims)</div>
+        <div class="qs-step-title lang-zh hidden">克隆与 bootstrap (创建 <code>pre_rule/</code>, clone <code>pre_ui/</code>, 装 shim)</div>
+<pre><span class="pa">❯</span> <span class="b">export</span> PRE_DIR=<span class="c">$HOME/your-path/pre</span>
+<span class="pa">❯</span> <span class="b">git clone</span> https://github.com/pre-ceo/pre.git <span class="c">"$PRE_DIR"</span>
+<span class="pa">❯</span> <span class="b">cd</span> <span class="c">"$PRE_DIR"</span>
+<span class="pa">❯</span> <span class="b">bash</span> scripts/install.sh
+<span class="pa">❯</span> uv add mcp                       <span class="m"># optional: install MCP SDK</span></pre>
+      </div>
+    </div>
+
+    <div class="qs-step">
+      <div class="qs-step-n">2</div>
+      <div class="qs-step-body">
+        <div class="qs-step-title lang-en">Start master + local node (tmux-supervised)</div>
+        <div class="qs-step-title lang-zh hidden">起 master + 本机 node (tmux 长驻)</div>
+<pre><span class="pa">❯</span> pre bus start</pre>
+      </div>
+    </div>
+
+    <div class="qs-step">
+      <div class="qs-step-n">3</div>
+      <div class="qs-step-body">
+        <div class="qs-step-title lang-en">Wire your project to the hooks</div>
+        <div class="qs-step-title lang-zh hidden">给项目装 hook</div>
+<pre><span class="pa">❯</span> pre init /path/to/your-project <span class="c">--mode supervised</span>
+<span class="m"># creates ./pre/{agent_config.json, rules.md, next.md, findings/}</span>
+<span class="m"># merges PreToolUse + Stop hooks into ./.claude/settings.json</span></pre>
+      </div>
+    </div>
+
+    <p class="lead lang-en" style="margin-top: 10px;">
+      After that, every tool call from Claude Code in that project flows
+      through the PreToolUse pipeline. The agent can also call MCP tools
+      <code>mcp__pre__send_message</code> /
+      <code>fetch_inbox</code> / <code>read_pane</code> /
+      <code>cycle_state</code> to interact with the bus.
+    </p>
+    <p class="lead lang-zh hidden" style="margin-top: 10px;">
+      装好后该项目里 Claude Code 的所有工具调用都走 PreToolUse 决策链;
+      agent 自己也可以调 MCP 工具
+      <code>mcp__pre__send_message</code> /
+      <code>fetch_inbox</code> / <code>read_pane</code> /
+      <code>cycle_state</code> 跟总线交互.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================
+     Findings
+     ============================================================ -->
+<section class="section" id="findings">
+  <div class="section-head">
+    <span class="sh"># findings</span>
+    <span class="grow"></span>
+    <span>findings/ — drop, get notified</span>
+  </div>
+  <div class="findings-body">
+    <h2 class="lang-en">Agents flag what humans should see.</h2>
+    <h2 class="lang-zh hidden">让 agent 主动标出需要人看的事.</h2>
+    <p class="lead lang-en">
+      Drop a markdown file in <code>pre/findings/</code> and the Stop hook
+      renders a report, tags the git tree, and routes through configured
+      notification channels — severity decides the channel.
+    </p>
+    <p class="lead lang-zh hidden">
+      agent 把 markdown 丢进 <code>pre/findings/</code>, Stop hook 自动
+      生成报告, 打 git tag, 按严重度走 channel 通知.
+    </p>
+
+    <div class="find-row">
+      <span class="status-tag b">[INFO]</span>
+      <div class="find-cmd"><span class="pa">❯</span> <span class="m">echo</span> "details…" <span class="b">&gt;</span> pre/findings/<span class="b">INFO</span>-coverage-up.md</div>
+    </div>
+    <div class="find-row">
+      <span class="status-tag w">[WARNING]</span>
+      <div class="find-cmd"><span class="pa">❯</span> <span class="m">echo</span> "details…" <span class="b">&gt;</span> pre/findings/<span class="w">WARNING</span>-perf-regression.md</div>
+    </div>
+    <div class="find-row">
+      <span class="status-tag e">[CRITICAL]</span>
+      <div class="find-cmd"><span class="pa">❯</span> <span class="m">echo</span> "details…" <span class="b">&gt;</span> pre/findings/<span class="e">CRITICAL</span>-something-broke.md</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Browser GUI
+     ============================================================ -->
+<section class="section" id="gui">
+  <div class="section-head">
+    <span class="sh"># browser-gui</span>
+    <span class="grow"></span>
+    <span>pre_ui — CEO operator console</span>
+  </div>
+  <div class="gui-body">
+    <h2 class="lang-en">CEO-style operator console — zero framework.</h2>
+    <h2 class="lang-zh hidden">CEO 视角的运维控制台 — 零框架.</h2>
+    <p class="lead lang-en">
+      <a href="https://github.com/pre-ceo/pre_ui" target="_blank" rel="noopener">pre_ui</a>
+      is plain HTML + CSS + vanilla JS, served by a ~150-LOC stdlib
+      reverse-proxy that puts the master and the static assets on the
+      same origin — no CORS, no preflight. Polling-based, strict CSP,
+      Bearer token in <code>sessionStorage</code> only.
+    </p>
+    <p class="lead lang-zh hidden">
+      <a href="https://github.com/pre-ceo/pre_ui" target="_blank" rel="noopener">pre_ui</a>
+      是纯 HTML + CSS + vanilla JS, 配一个 ~150 行的 stdlib self-proxy
+      把 master 和静态资源放在同 origin, 完全免 CORS / preflight.
+      轮询模式, 严格 CSP, Bearer token 仅放 <code>sessionStorage</code>.
+    </p>
+
+    <div class="gui-shot">
+      <div class="gui-shot-placeholder" id="gui-placeholder">
+        <div>
+          <b>./assets/gui-preview.png</b>
+          <span class="lang-en">Replace this placeholder once the screenshot is generated.<br>See <code>assets/IMAGE_PROMPTS.md</code> for the GPT prompt.</span>
+          <span class="lang-zh hidden">截图生成后替换此占位.<br>GPT 提示词见 <code>assets/IMAGE_PROMPTS.md</code>.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Three-repo trio
+     ============================================================ -->
+<section class="section" id="trio">
+  <div class="section-head">
+    <span class="sh"># three-repos</span>
+    <span class="grow"></span>
+    <span>repo-trio.tbl</span>
+  </div>
+  <div class="modes-body">
+    <h2 class="lang-en">The deployment has three pieces.</h2>
+    <h2 class="lang-zh hidden">完整部署有三件套.</h2>
+    <p class="modes-intro lang-en">
+      <code>pre_rule/</code> stays on your machine and is never pushed
+      upstream by <code>pre</code>; you can <code>git init</code> it and
+      sync it to a private remote yourself for multi-host setup.
+    </p>
+    <p class="modes-intro lang-zh hidden">
+      <code>pre_rule/</code> 留在本机, <code>pre</code> 不会替你 push;
+      多机 sync 自己 <code>git init</code> 后推私库.
+    </p>
+
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th><span class="lang-en">Repo</span><span class="lang-zh hidden">仓</span></th>
+          <th><span class="lang-en">Role</span><span class="lang-zh hidden">角色</span></th>
+          <th><span class="lang-en">Source</span><span class="lang-zh hidden">来源</span></th>
+          <th><span class="lang-en">Personal data</span><span class="lang-zh hidden">含个人数据</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b class="c-magenta">pre</b></td>
+          <td><span class="lang-en">code + control plane</span><span class="lang-zh hidden">代码与控制平面</span></td>
+          <td><a href="https://github.com/pre-ceo/pre" target="_blank" rel="noopener">github.com/pre-ceo/pre</a></td>
+          <td class="dim"><span class="lang-en">no</span><span class="lang-zh hidden">否</span></td>
+        </tr>
+        <tr>
+          <td><b class="c-cyan">pre_rule/</b></td>
+          <td><span class="lang-en">your rules + local runtime state</span><span class="lang-zh hidden">用户规则与运行时状态</span></td>
+          <td><span class="lang-en">created by <code>install.sh</code> from <code>pre/templates/pre_rule/</code></span><span class="lang-zh hidden">install.sh 从 <code>templates/pre_rule/</code> 创建</span></td>
+          <td class="c-yellow"><span class="lang-en">yes (local; never pushed)</span><span class="lang-zh hidden">是 (本机, 不入上游)</span></td>
+        </tr>
+        <tr>
+          <td><b class="c-blue">pre_ui</b></td>
+          <td><span class="lang-en">browser GUI</span><span class="lang-zh hidden">浏览器 GUI</span></td>
+          <td><a href="https://github.com/pre-ceo/pre_ui" target="_blank" rel="noopener">github.com/pre-ceo/pre_ui</a></td>
+          <td class="dim"><span class="lang-en">no</span><span class="lang-zh hidden">否</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================================================
+     Footer
+     ============================================================ -->
+<footer class="footer">
+  <div class="grow">
+    <p><span class="brand">pre</span> · <span class="lang-en">Claude Code Agent Governance &amp; Multi-Agent Bus</span><span class="lang-zh hidden">Claude Code Agent 治理与多 agent 总线</span></p>
+    <p class="dim">© 2026 pre.ceo · MIT license</p>
+  </div>
+  <div class="col-block">
+    <h4><span class="lang-en">repositories</span><span class="lang-zh hidden">仓库</span></h4>
+    <a href="https://github.com/pre-ceo/pre" target="_blank" rel="noopener">pre</a>
+    <a href="https://github.com/pre-ceo/pre_ui" target="_blank" rel="noopener">pre_ui</a>
+  </div>
+  <div class="col-block">
+    <h4><span class="lang-en">docs</span><span class="lang-zh hidden">文档</span></h4>
+    <a href="https://github.com/pre-ceo/pre#english" target="_blank" rel="noopener">README (EN)</a>
+    <a href="https://github.com/pre-ceo/pre#中文" target="_blank" rel="noopener">README (中文)</a>
+  </div>
+  <div class="col-block">
+    <h4><span class="lang-en">get going</span><span class="lang-zh hidden">上手</span></h4>
+    <a href="#quickstart"><span class="lang-en">quick start</span><span class="lang-zh hidden">快速开始</span></a>
+    <a href="#architecture"><span class="lang-en">architecture</span><span class="lang-zh hidden">架构</span></a>
+    <a href="#modes"><span class="lang-en">loop modes</span><span class="lang-zh hidden">运行模式</span></a>
+  </div>
+</footer>
+
+<script src="./js/site.js"></script>
+</body>
+</html>
